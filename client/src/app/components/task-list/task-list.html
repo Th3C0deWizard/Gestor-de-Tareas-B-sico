@@ -1,0 +1,158 @@
+<div class="container">
+  <header class="header">
+    <h1>Gestor de Tareas</h1>
+    <div class="stats">
+      <span class="stat">Total: {{ tasksCount() }}</span>
+      <span class="stat stat-pending">Pendientes: {{ pendingCount() }}</span>
+      <span class="stat stat-completed">Completadas: {{ completedCount() }}</span>
+    </div>
+  </header>
+
+  <!-- Mensaje de error -->
+  @if (error()) {
+    <div class="alert alert-error">
+      {{ error() }}
+      <button (click)="dismissError()" class="close-btn" aria-label="Cerrar">×</button>
+    </div>
+  }
+
+  <!-- Formulario para agregar tarea -->
+  <div class="task-form">
+    <h2>Nueva Tarea</h2>
+    <form (ngSubmit)="addTask()">
+      <div class="form-group">
+        <label for="title">Título *</label>
+        <input
+          type="text"
+          id="title"
+          [(ngModel)]="newTask.title"
+          name="title"
+          placeholder="¿Qué necesitas hacer?"
+          required
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Descripción</label>
+        <textarea
+          id="description"
+          [(ngModel)]="newTask.description"
+          name="description"
+          placeholder="Agrega más detalles (opcional)"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <span class="btn-icon">+</span>
+        Agregar Tarea
+      </button>
+    </form>
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Cargando tareas...</p>
+    </div>
+  }
+
+  <!-- Lista de tareas -->
+  @if (!loading()) {
+    <div class="task-list">
+      <h2>Mis Tareas</h2>
+
+      @if (tasksCount() === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">📝</div>
+          <h3>No hay tareas</h3>
+          <p>¡Agrega una tarea para comenzar!</p>
+        </div>
+      } @else {
+        @for (task of tasks(); track task.id) {
+          <div class="task-item" [class.completed]="task.isCompleted">
+            <!-- Vista normal -->
+            @if (!isEditing(task.id)) {
+              <div class="task-content">
+                <div class="task-checkbox">
+                  <input
+                    type="checkbox"
+                    [checked]="task.isCompleted"
+                    (change)="toggleComplete(task)"
+                    [id]="'task-' + task.id"
+                  />
+                  <label [for]="'task-' + task.id"></label>
+                </div>
+
+                <div class="task-info">
+                  <h3 [class.line-through]="task.isCompleted">
+                    {{ task.title }}
+                  </h3>
+                  @if (task.description) {
+                    <p>{{ task.description }}</p>
+                  }
+                  <small class="task-date">
+                    Creada: {{ task.creationDate | date:'dd/MM/yyyy HH:mm' }}
+                  </small>
+                </div>
+
+                <div class="task-actions">
+                  <button
+                    (click)="startEdit(task)"
+                    class="btn btn-edit"
+                    aria-label="Editar tarea"
+                  >
+                    ✏️ Editar
+                  </button>
+                  <button
+                    (click)="deleteTask(task.id)"
+                    class="btn btn-delete"
+                    aria-label="Eliminar tarea"
+                  >
+                    🗑️ Eliminar
+                  </button>
+                </div>
+              </div>
+            }
+
+            <!-- Vista de edición -->
+            @if (isEditing(task.id) && editingTask) {
+              <div class="task-edit">
+                <div class="form-group">
+                  <label [for]="'edit-title-' + task.id">Título</label>
+                  <input
+                    type="text"
+                    [id]="'edit-title-' + task.id"
+                    [(ngModel)]="editingTask.title"
+                    placeholder="Título"
+                    class="edit-input"
+                  />
+                </div>
+                <div class="form-group">
+                  <label [for]="'edit-desc-' + task.id">Descripción</label>
+                  <textarea
+                    [id]="'edit-desc-' + task.id"
+                    [(ngModel)]="editingTask.description"
+                    placeholder="Descripción"
+                    rows="2"
+                    class="edit-input"
+                  ></textarea>
+                </div>
+                <div class="edit-actions">
+                  <button (click)="saveEdit()" class="btn btn-save">
+                    ✓ Guardar
+                  </button>
+                  <button (click)="cancelEdit()" class="btn btn-cancel">
+                    ✕ Cancelar
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</div>
